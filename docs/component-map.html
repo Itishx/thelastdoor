@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Last Door — Component Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --night: #16110f;
+      --ink: #2a211c;
+      --paper: #efe4cf;
+      --card: #f7edd8;
+      --line: #3a2c24;
+      --mute: #6b5749;
+      --trigger: #8b4518;
+      --input: #2f5d50;
+      --context: #3d4f7c;
+      --processing: #9a6b12;
+      --ai: #6b2d7c;
+      --output: #1f6b4a;
+      --gate: #b42318;
+      --thread: #c45c48;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--night); color: var(--paper); }
+    body {
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      padding: 28px 20px 48px;
+    }
+    header {
+      max-width: 1480px;
+      margin: 0 auto 22px;
+    }
+    .stamp {
+      font-family: "Special Elite", cursive;
+      letter-spacing: 0.08em;
+      color: var(--thread);
+      font-size: 13px;
+    }
+    h1 {
+      font-family: "Special Elite", cursive;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 400;
+      margin: 6px 0 8px;
+      color: var(--paper);
+    }
+    .lede {
+      max-width: 72ch;
+      color: #d8cbb6;
+      line-height: 1.45;
+      margin: 0 0 14px;
+    }
+    .ribbon {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0;
+      align-items: center;
+      margin: 18px 0 8px;
+    }
+    .stage {
+      text-align: center;
+      padding: 10px 8px;
+      border: 1px solid #5a4336;
+      background: #241c18;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .stage small { display: block; font-weight: 400; color: var(--mute); font-size: 11px; margin-top: 2px; }
+    .stage:nth-child(1) { color: #e0a070; }
+    .stage:nth-child(2) { color: #7dceba; }
+    .stage:nth-child(3) { color: #9bb4e8; }
+    .stage:nth-child(4) { color: #e8c36a; }
+    .stage:nth-child(5) { color: #d7a4e8; }
+    .stage:nth-child(6) { color: #7ed9ae; }
+    .arrow-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      margin-bottom: 16px;
+      color: var(--thread);
+      font-size: 22px;
+      line-height: 1;
+    }
+    .arrow-row span { text-align: right; padding-right: 8px; }
+    .arrow-row span:last-child { visibility: hidden; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 13px;
+      color: #d8cbb6;
+      margin: 0 0 16px;
+    }
+    .swatch {
+      display: inline-block;
+      width: 11px; height: 11px;
+      border: 1px solid #0006;
+      vertical-align: -1px;
+      margin-right: 6px;
+    }
+    .map-wrap {
+      max-width: 1480px;
+      margin: 0 auto;
+      overflow-x: auto;
+      border: 1px solid #5a4336;
+      background:
+        linear-gradient(to right, rgba(196,92,72,.12) 1px, transparent 1px),
+        linear-gradient(#1c1613, #1c1613);
+      background-size: calc(100% / 7) 100%, auto;
+    }
+    table.map {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    table.map th, table.map td {
+      border: 1px solid #4a372e;
+      vertical-align: top;
+      padding: 8px;
+    }
+    table.map thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #2a211c;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      padding: 10px 8px;
+    }
+    .actor {
+      width: 168px;
+      background: #241c18 !important;
+    }
+    .actor .name {
+      font-family: "Special Elite", cursive;
+      font-size: 15px;
+      color: var(--paper);
+    }
+    .actor .role {
+      font-size: 11px;
+      color: #b9a894;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+    .actor .file {
+      font-size: 10px;
+      color: #8a7363;
+      margin-top: 6px;
+      font-family: ui-monospace, monospace;
+    }
+    .box {
+      background: var(--card);
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      padding: 8px 9px 7px;
+      font-size: 12px;
+      line-height: 1.35;
+      position: relative;
+    }
+    .box .kicker {
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .box .flow {
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--thread);
+    }
+    .t { border-left: 5px solid var(--trigger); }
+    .t .kicker { color: var(--trigger); }
+    .i { border-left: 5px solid var(--input); }
+    .i .kicker { color: var(--input); }
+    .c { border-left: 5px solid var(--context); }
+    .c .kicker { color: var(--context); }
+    .p { border-left: 5px solid var(--processing); }
+    .p .kicker { color: var(--processing); }
+    .a { border-left: 5px solid var(--ai); }
+    .a .kicker { color: var(--ai); }
+    .o { border-left: 5px solid var(--output); }
+    .o .kicker { color: var(--output); }
+    .gate {
+      outline: 3px dashed var(--gate);
+      outline-offset: 2px;
+      background: #fbe4dc;
+    }
+    .gate::after {
+      content: "HUMAN REVIEW GATE";
+      display: block;
+      margin-top: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gate);
+    }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .empty { min-height: 8px; }
+    footer.note {
+      max-width: 1480px;
+      margin: 18px auto 0;
+      font-size: 12px;
+      color: #b9a894;
+      line-height: 1.5;
+    }
+    @media print {
+      body { background: #fff; color: #111; padding: 12px; }
+      .lede, footer.note { color: #333; }
+      h1 { color: #111; }
+      .map-wrap { background: #fff; }
+      .actor { background: #f3eee6 !important; }
+      table.map thead th { background: #eee; color: #111; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="stamp">Milestone 2 · Last Door · archive/last-door</div>
+    <h1>Component map</h1>
+    <p class="lede">
+      Who does what, from a night starting to a hunt plan hitting the board.
+      Columns are stages. Each row is one person, tool, or model.
+      Processing (retrieve, validate, fallback, simulate movement) stays off the AI column.
+      Context sources are the prey memory, house map, and tactic library.
+    </p>
+    <div class="ribbon" aria-hidden="true">
+      <div class="stage">Trigger<small>what starts work</small></div>
+      <div class="stage">Input<small>what arrives</small></div>
+      <div class="stage">Context<small>extra information</small></div>
+      <div class="stage">Processing<small>check / filter / rules</small></div>
+      <div class="stage">AI<small>create the plan</small></div>
+      <div class="stage">Output<small>what leaves</small></div>
+    </div>
+    <div class="arrow-row" aria-hidden="true">
+      <span>→</span><span>→</span><span>→</span><span>→</span><span>→</span><span>→</span>
+    </div>
+    <div class="legend">
+      <span><i class="swatch" style="background:#8b4518"></i>Trigger</span>
+      <span><i class="swatch" style="background:#2f5d50"></i>Input</span>
+      <span><i class="swatch" style="background:#3d4f7c"></i>Context source</span>
+      <span><i class="swatch" style="background:#9a6b12"></i>Processing (not AI)</span>
+      <span><i class="swatch" style="background:#6b2d7c"></i>AI model</span>
+      <span><i class="swatch" style="background:#1f6b4a"></i>Output</span>
+      <span><i class="swatch" style="background:#fbe4dc;outline:2px dashed #b42318"></i>Human review gate</span>
+    </div>
+  </header>
+
+  <div class="map-wrap">
+    <table class="map">
+      <thead>
+        <tr>
+          <th class="actor">Actor / role</th>
+          <th>Trigger</th>
+          <th>Input</th>
+          <th>Context</th>
+          <th>Processing</th>
+          <th>AI</th>
+          <th>Output</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="actor">
+            <div class="name">Player</div>
+            <div class="role">Human prey. Also the only person who inspects the hunt plan.</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">1 · Start night</div>
+              Chooses Night 1–3, or continues after an escape. Can also retry after being caught.
+              <div class="flow">→ Game client</div>
+            </div>
+          </td>
+          <td>
+            <div class="box i">
+              <div class="kicker">Tap / hide / swing / wait</div>
+              Each action is one turn. Killers move when the player does.
+              <div class="flow">→ Game client</div>
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box p gate">
+              <div class="kicker">Review before reacting</div>
+              Opens <b>Killers’ brain</b>: read, orders, retrieved tactics, memory text. Optional <b>Killers’ eye</b> overlay of targets and suspected spots. Plan already applied on the board; the player checks it, then chooses the next move.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box o">
+              <div class="kicker">Play result</div>
+              Escape through the foyer door, caught (lose a life), or clear three nights. Sees the debrief chat.
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Game client</div>
+            <div class="role">Browser UI and request orchestrator</div>
+            <div class="file">components/Game.tsx</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">Replan cue</div>
+              Night start, lost sight, key pickup, alert, or every 15 turns (<code>REPLAN_EVERY</code>). Run end starts debrief.
+              <div class="flow">← engine · → APIs</div>
+            </div>
+          </td>
+          <td>
+            <div class="stack">
+              <div class="box i">
+                <div class="kicker">PlanRequest</div>
+                Night, killer rooms/states, has-key, last-seen room, reason.
+              </div>
+              <div class="box i">
+                <div class="kicker">Debrief body</div>
+                Outcome, score, run stats, tactics used.
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="box c">
+              <div class="kicker">Assembled snapshot</div>
+              Attaches <code>summarize(memory).text</code> to every plan and debrief call.
+              <div class="flow">← Memory</div>
+            </div>
+          </td>
+          <td>
+            <div class="box p">
+              <div class="kicker">Timeout / offline path</div>
+              Aborts plan fetch at 10s. On failure, runs lexical retrieve + <code>fallbackPlan</code> in the browser. Does not invent tactics.
+              <div class="flow">→ engine.applyPlan</div>
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box o">
+              <div class="kicker">HUD</div>
+              Board, taunt line, Killers’ brain panel, end-screen chat. Plan JSON is stored in React state for the review gate.
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Game engine</div>
+            <div class="role">Deterministic rules. Never calls a model.</div>
+            <div class="file">lib/engine.ts</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">Player action</div>
+              <code>step(state, action)</code> on move, wait, hide, or swing.
+            </div>
+          </td>
+          <td>
+            <div class="box i">
+              <div class="kicker">Action + plan</div>
+              Grid move, or validated assignments from the planner.
+            </div>
+          </td>
+          <td>
+            <div class="box c">
+              <div class="kicker">House geometry</div>
+              Walkability, line of sight, hiding spots, item tiles, exit in the foyer.
+              <div class="flow">← House map</div>
+            </div>
+          </td>
+          <td>
+            <div class="box p">
+              <div class="kicker">Simulate the night</div>
+              Turns tactics into waypoints. Chase / search / stun. Emits <code>replan</code> reasons. AI never moves pieces directly.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box o">
+              <div class="kicker">StepResult</div>
+              New <code>GameState</code>, <code>GameEvent[]</code>, alert flag, optional replan string.
+              <div class="flow">→ memory · client</div>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Memory store</div>
+            <div class="role">Cross-night player model</div>
+            <div class="file">lib/memory.ts · localStorage</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">Game events</div>
+              Hide, room time, routes, items, stuns, caught, escape.
+              <div class="flow">← engine</div>
+            </div>
+          </td>
+          <td>
+            <div class="box i">
+              <div class="kicker">Event list</div>
+              Applied with <code>applyEvents</code>. Persisted as <code>lastdoor.memory.v1</code>.
+            </div>
+          </td>
+          <td>
+            <div class="box c">
+              <div class="kicker">Context source · prey profile</div>
+              Style (hider / runner / mixed), favourite spots, rooms, routes, first item, escape via. Rendered as <code>profile.text</code> for RAG.
+            </div>
+          </td>
+          <td>
+            <div class="box p">
+              <div class="kicker">Summarize</div>
+              Counts → English profile. Suspicion heatmap for Killers’ eye. No generation.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box o">
+              <div class="kicker">Profile text</div>
+              Fed into Plan API query and debrief prompt.
+              <div class="flow">→ Plan API · Debrief API</div>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Plan API</div>
+            <div class="role">Hunting mind orchestrator</div>
+            <div class="file">app/plan/route.ts</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">POST /api/plan</div>
+              Called between bursts of play, never per tile step.
+            </div>
+          </td>
+          <td>
+            <div class="box i">
+              <div class="kicker">PlanRequest JSON</div>
+              Killers, night, reason, key flags, last-seen room, profile.
+            </div>
+          </td>
+          <td>
+            <div class="box c">
+              <div class="kicker">Retrieval query</div>
+              Profile text + “has the key” + “lost sight” + multi-killer note.
+            </div>
+          </td>
+          <td>
+            <div class="stack">
+              <div class="box p">
+                <div class="kicker">Retrieve then validate</div>
+                Rank tactics (embed or lexical). After the model replies: <code>validatePlan</code> repairs killer ids, tactic ids, and targets. Invalid shape throws to fallback.
+              </div>
+              <div class="box p">
+                <div class="kicker">Fallback, not AI</div>
+                Timeout / schema failure → <code>fallbackPlan</code>, <code>fallbackTaunt</code>, <code>fallbackRead</code>.
+              </div>
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box o">
+              <div class="kicker">PlanResponse</div>
+              Assignments, taunt, read, retrieval scores, <code>source: gemini | fallback</code>.
+              <div class="flow">→ Game client</div>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Tactic library</div>
+            <div class="role">RAG documents for hunting</div>
+            <div class="file">lib/tactics.ts</div>
+          </td>
+          <td class="empty"></td>
+          <td class="empty"></td>
+          <td>
+            <div class="box c">
+              <div class="kicker">Context source · 14 tactics</div>
+              Named plans (favorite-spot check, exit guard, key camp, pincer, flush out, …) with primitive (<code>check_spots / sweep / guard / patrol</code>) and target kind. These are the only tactics Gemini may pick.
+            </div>
+          </td>
+          <td>
+            <div class="box p">
+              <div class="kicker">Lexical retrieve</div>
+              TF-style keyword ranking if embeddings fail. Cosine ranking lives next to the embed call.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box o">
+              <div class="kicker">Top 4 tactics</div>
+              Id, name, score — injected into the planner prompt.
+              <div class="flow">→ Gemini Flash</div>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">House map</div>
+            <div class="role">World knowledge</div>
+            <div class="file">lib/map.ts</div>
+          </td>
+          <td class="empty"></td>
+          <td class="empty"></td>
+          <td>
+            <div class="box c">
+              <div class="kicker">Context source · house list</div>
+              Room ids and names, hiding-spot names, bat / armor / key locations, foyer exit. Copied into the planner prompt so targets stay in-world.
+            </div>
+          </td>
+          <td>
+            <div class="box p">
+              <div class="kicker">Target cleaning</div>
+              <code>cleanTargets</code> maps model strings onto real spots/rooms; else default targets from the tactic.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td class="empty"></td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Gemini Embedding</div>
+            <div class="role">Retrieval model</div>
+            <div class="file">gemini-embedding-001</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">Retrieve call</div>
+              First plan of a server instance embeds the tactic corpus; every plan embeds the query.
+            </div>
+          </td>
+          <td>
+            <div class="box i">
+              <div class="kicker">Query vs documents</div>
+              Query = prey profile. Documents = <code>name + text</code> of each tactic.
+            </div>
+          </td>
+          <td>
+            <div class="box c">
+              <div class="kicker">Cached tactic vectors</div>
+              Held in memory for the Node process. Not player-visible.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box a">
+              <div class="kicker">Embed + cosine</div>
+              Returns vectors. Ranking is cosine similarity in code (processing-adjacent; the model only embeds).
+            </div>
+          </td>
+          <td>
+            <div class="box o">
+              <div class="kicker">Ranked tactics</div>
+              Top 4 by score. Method tagged <code>embedding</code>.
+              <div class="flow">→ Plan API prompt</div>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Gemini Flash</div>
+            <div class="role">Generation model</div>
+            <div class="file">gemini-3.5-flash (GEMINI_MODEL)</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">Plan or debrief</div>
+              JSON generate with schema, 7s plan timeout / 8s debrief timeout.
+            </div>
+          </td>
+          <td>
+            <div class="box i">
+              <div class="kicker">Prompt pack</div>
+              System: hunting mind / killer chat. User: night state or run outcome.
+            </div>
+          </td>
+          <td>
+            <div class="box c">
+              <div class="kicker">What the model is given</div>
+              Prey memory text, last-seen room, key location, house rooms, hiding spots, item rooms, retrieved tactics (plan). Profile + stats + tactics used (debrief). It does <b>not</b> see the player’s live tile.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="stack">
+              <div class="box a">
+                <div class="kicker">Create hunt plan</div>
+                One tactic + targets per killer, a short taunt (≤14 words), a one-sentence read of the prey.
+              </div>
+              <div class="box a">
+                <div class="kicker">Create debrief</div>
+                4–6 eerie lines between The Butcher, The Widow, The Hollow Man.
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="box o">
+              <div class="kicker">Raw JSON</div>
+              Not shown to the player until Plan API validates and the client renders it.
+              <div class="flow">→ validatePlan / debrief filter</div>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Fallback planner</div>
+            <div class="role">Rule-based substitute</div>
+            <div class="file">lib/planner.ts</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">AI miss</div>
+              Embed fail, generate fail, invalid JSON, timeout, or client offline.
+            </div>
+          </td>
+          <td>
+            <div class="box i">
+              <div class="kicker">Same PlanRequest</div>
+              Plus whatever tactics lexical retrieve already ranked.
+            </div>
+          </td>
+          <td>
+            <div class="box c">
+              <div class="kicker">Defaults from profile</div>
+              Favourite spots, top rooms, key room, foyer if the prey has the key.
+            </div>
+          </td>
+          <td>
+            <div class="box p">
+              <div class="kicker">Assign without a model</div>
+              One retrieved tactic per killer, no two guards on the same room, last killer covers the exit if the key is held. Template taunt/read.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box o">
+              <div class="kicker">Valid assignments</div>
+              Same shape as Gemini so the engine does not care who planned.
+              <div class="flow">→ engine.applyPlan</div>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Debrief API</div>
+            <div class="role">Post-run chatter</div>
+            <div class="file">app/debrief/route.ts</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">Caught or three-night win</div>
+              Not called on a mid-run night clear.
+            </div>
+          </td>
+          <td>
+            <div class="box i">
+              <div class="kicker">Outcome pack</div>
+              escaped/caught, night, score, stats, tacticsUsed, profileText.
+            </div>
+          </td>
+          <td>
+            <div class="box c">
+              <div class="kicker">Killer names</div>
+              Speakers must be The Butcher, The Widow, or The Hollow Man.
+            </div>
+          </td>
+          <td>
+            <div class="box p">
+              <div class="kicker">Filter lines</div>
+              Cap 6 lines, 180 chars, rewrite unknown speakers, empty → canned fallback.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box o">
+              <div class="kicker">Chat lines</div>
+              End-screen conversation. Player reads it after the run (second look, not a block on the hunt).
+              <div class="flow">→ Game client</div>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="actor">
+            <div class="name">Usage log</div>
+            <div class="role">Server telemetry</div>
+            <div class="file">app/api/log (live) · /api/log</div>
+          </td>
+          <td>
+            <div class="box t">
+              <div class="kicker">Night finished</div>
+              Client POSTs after cleared or dead.
+            </div>
+          </td>
+          <td>
+            <div class="box i">
+              <div class="kicker">Anonymous stats</div>
+              pid, night, outcome, turns, hits, hides, stuns, runScore, planSource.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box p">
+              <div class="kicker">Truncate</div>
+              JSON sliced to 2000 chars. Errors swallowed.
+            </div>
+          </td>
+          <td class="empty"></td>
+          <td>
+            <div class="box o">
+              <div class="kicker">Vercel logs</div>
+              <code>[lastdoor:usage]</code> line. Not shown in the game.
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="note">
+    <p><b>Main path:</b> Player starts night → client asks Plan API → embeddings (or lexical) retrieve tactics from the library → Gemini Flash writes assignments + taunt → <code>validatePlan</code> / fallback → engine turns tactics into movement → HUD taunt + board → <b>player opens Killers’ brain (human review gate)</b> → player moves → events update memory → next replan.</p>
+    <p><b>Scope:</b> This map is the Last Door horror loop in <code>archive/last-door</code>. The current app tree is Sweet Showdown (on-device Puzzle Master, no Gemini). Same repo name; different live game.</p>
+  </footer>
+</body>
+</html>
